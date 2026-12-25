@@ -33,7 +33,6 @@
     .brand img { width:min(100%,820px); max-height:52svh; object-fit:contain; margin:0 auto 32px; }
     .hero h1 { font-size:clamp(2.5rem,7vw,5.5rem); letter-spacing:.18em; padding-left:.18em; }
 
-    
     .bio p { font-size:clamp(1.15rem,2.2vw,1.8rem); line-height:1.6; max-width:34em; }
     .links { display:flex; flex-wrap:wrap; gap:12px 32px; margin-top:48px; padding-top:20px; border-top:var(--line); font-size:14px; }
 
@@ -138,10 +137,8 @@
     <div>
       <p>Shaped by the Parisian club scene, HUZIK delivers a house sound that is both razor-sharp and deeply warm. Navigating effortlessly between Disco House, Minimal House, Afro House, and Tech House, his sets balance tight grooves with infectious energy built for the dancefloor. Having played across France — from Paris and Toulouse to Nantes, Dijon, and Beaune — HUZIK brings a refined yet unpretentious touch to every booth he steps into.</p>
       <div class="links">
-        <!-- LIENS : remplacez les adresses ci-dessous par les vôtres -->
         <a href="https://www.instagram.com/huzik_/" target="_blank" rel="noopener">Instagram</a>
         <a href="https://soundcloud.com/user-697503876" target="_blank" rel="noopener">SoundCloud</a>
-        <!-- Spotify : <a href="VOTRE_LIEN" target="_blank" rel="noopener">Spotify</a> -->
         <a href="mailto:booking@huzik.com">Booking Email</a>
       </div>
     </div>
@@ -156,7 +153,6 @@
   <section id="press">
     <div class="head">
       <h2>Press photos</h2>
-      <!-- ZIP : placez votre archive ici : huzik-press.zip -->
       <a class="btn" href="huzik-press.zip" download>Download All (.ZIP)</a>
     </div>
     <p class="muted" style="margin-bottom:32px">Free download for clubs, bookers and promoters.</p>
@@ -181,21 +177,15 @@
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script>
 /* =========================================================
-   VOS DONNÉES : c'est la seule partie à modifier
-   ---------------------------------------------------------
-   videos : liens YouTube, Vimeo ou fichiers .mp4
-   photos : chemins de fichiers, ex. "halo-1.jpg"
-   offset : décalage du point (en pixels) en vue France
-   labelLeft : true pour afficher le nom à gauche du point
-   Nouvelle ville : copiez un bloc { ... }, et changez
-   les infos (lat/lng : clic droit sur Google Maps).
+   VOS DONNÉES : vérifiez que les noms ci-dessous
+   correspondent exactement aux noms de vos fichiers
    ========================================================= */
 const VENUES = [
   {
     name: "Bonnie Club", city: "Paris", lat: 48.8497379, lng: 2.3628433,
     offset: [10, 10], labelLeft: false,
     videos: ["bonnie-video-1.mp4", "bonnie-video-2.mp4"],
-    ratios: { "bonnie-video-1.mp4": "4 / 3" },   // format du cadre
+    ratios: { "bonnie-video-1.mp4": "4 / 3" },
     photos: ["bonnie-1.jpg", "bonnie-2.jpg", "bonnie-3.jpg"]
   },
   {
@@ -207,12 +197,12 @@ const VENUES = [
   {
     name: "Ice Club", city: "Toulouse", lat: 43.6030843, lng: 1.4430956,
     offset: [0, 0], labelLeft: false,
-    videos: [],                                    // ← vidéos
+    videos: [],
     photos: ["ice-1.jpg", "ice-2.jpg", "ice-3.jpg"]
   }
 ];
 
-/* PHOTOS DE PRESSE : déposez vos fichiers à côté de index.html */
+/* PHOTOS DE PRESSE */
 const PRESS_PHOTOS = [
   { file: "photo1.jpg", title: "HUZIK — Booth" },
   { file: "photo2.jpg", title: "HUZIK — Portrait N&B" },
@@ -229,34 +219,79 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+// Teste automatiquement la racine, les sous-dossiers courants et les variations d'extensions
+function buildCandidates(path, exts) {
+  if (!path || /^https?:\/\//i.test(path)) return [path];
+  const clean = path.replace(/^\.?\//, "");
+  const dot = clean.lastIndexOf(".");
+  const base = dot > -1 ? clean.slice(0, dot) : clean;
+  const origExt = dot > -1 ? clean.slice(dot) : "";
+  const folders = clean.includes("/") ? [""] : ["", "photos/", "videos/", "images/", "media/"];
+  const allExts = [...new Set([origExt, origExt.toLowerCase(), origExt.toUpperCase(), ...exts])].filter(Boolean);
+  const list = [];
+  for (const f of folders) {
+    for (const e of allExts) list.push(f + base + e);
+    if (origExt) list.push(f + base + origExt + origExt); // gère le double ".jpg.jpg" de Windows
+  }
+  return [...new Set(list)];
+}
+
 // Image grise de remplacement tant que le fichier n'existe pas
 const placeholder = "data:image/svg+xml," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><rect width="800" height="1000" fill="#161616"/><text x="400" y="520" fill="#666" font-family="sans-serif" font-size="64" font-weight="bold" text-anchor="middle">HUZIK</text></svg>');
 
-// Photo cliquable avec ouverture plein écran
-function photo(src, alt, onMissing) {
-  const img = el("img", { alt, loading: "lazy" });
-  img.onerror = () => { img.onerror = null; img.src = placeholder; onMissing?.(); };
-  img.src = src;
+// Photo cliquable avec ouverture plein écran + recherche auto
+function photo(src, alt, onLoaded, onMissing) {
+  const candidates = buildCandidates(src, [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG", ".webp"]);
+  let idx = 0;
+  const img = el("img", { alt });
+  img.onload = () => {
+    if (img.src !== placeholder) onLoaded?.(candidates[idx]);
+  };
+  img.onerror = () => {
+    idx++;
+    if (idx < candidates.length) {
+      img.src = candidates[idx];
+    } else {
+      img.onerror = null;
+      img.src = placeholder;
+      onMissing?.();
+    }
+  };
+  img.src = candidates[0];
   return el("button", {
     type: "button", ariaLabel: "Full screen: " + alt,
     onclick: () => { Object.assign(lightbox.querySelector("img"), { src: img.src, alt }); lightbox.showModal(); }
   }, img);
 }
 
-// Détecte YouTube, Vimeo ou MP4
+// Essaie les différents chemins/extensions possibles pour une vidéo locale
+function tryVideo(box, candidates, idx = 0) {
+  if (!box.isConnected && idx > 0) return;
+  if (idx >= candidates.length) {
+    box.replaceChildren(el("p", { className: "muted", textContent: "Video coming soon" }));
+    return;
+  }
+  const v = el("video", { controls: true, playsInline: true, preload: "metadata" });
+  v.onerror = () => tryVideo(box, candidates, idx + 1);
+  v.src = candidates[idx];
+  box.replaceChildren(v);
+}
+
+// Détecte YouTube, Vimeo ou fichiers vidéo locaux (.mp4, .mov, .webm, .m4v)
 function player(url, ratio) {
   const box = el("div", { className: "video" });
   if (ratio) box.style.aspectRatio = ratio;
   const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
   const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/);
-  if (/\.mp4(\?.*)?$/i.test(url)) {
-    box.append(el("video", { src: url, controls: true, playsInline: true, preload: "metadata" }));
-  } else if (yt || vimeo) {
+  if (yt || vimeo) {
     const src = yt ? "https://www.youtube-nocookie.com/embed/" + yt[1]
       : "https://player.vimeo.com/video/" + vimeo[1] + (vimeo[2] ? "?h=" + vimeo[2] : "");
     box.append(el("iframe", { src, title: "Video", allow: "fullscreen; picture-in-picture; encrypted-media",
       referrerPolicy: "strict-origin-when-cross-origin" }));
+  } else if (url && /\.(mp4|mov|webm|m4v)(\?.*)?$/i.test(url)) {
+    const candidates = buildCandidates(url, [".mp4", ".MP4", ".mov", ".MOV", ".webm", ".m4v"]);
+    tryVideo(box, candidates);
   } else {
     box.append(el("p", { className: "muted", textContent: "Video coming soon" }));
   }
@@ -277,12 +312,12 @@ function openVenue(v) {
 }
 
 // Fermeture : bouton, clic à côté ou touche Échap
-panel.addEventListener("close", () => $("#panelBody").replaceChildren()); // coupe la vidéo
+panel.addEventListener("close", () => $("#panelBody").replaceChildren());
 [panel, lightbox].forEach(d => d.addEventListener("click", e => {
   if (e.target === d || e.target.closest("[data-close]")) d.close();
 }));
 
-// Liste des clubs (accessible même sans la carte)
+// Liste des clubs
 VENUES.forEach(v => $("#venueList").append(
   el("button", { className: "btn", textContent: v.name + ", " + v.city, onclick: () => openVenue(v) })
 ));
@@ -291,13 +326,14 @@ VENUES.forEach(v => $("#venueList").append(
 PRESS_PHOTOS.forEach(p => {
   const link = el("a", { className: "btn", href: p.file, textContent: "Download HD" });
   link.setAttribute("download", "");
+  const found = realPath => { link.href = realPath; link.removeAttribute("aria-disabled"); };
   const missing = () => { link.removeAttribute("href"); link.setAttribute("aria-disabled", "true"); };
   $("#pressGrid").append(el("figure", {},
-    photo(p.file, p.title, missing),
+    photo(p.file, p.title, found, missing),
     el("figcaption", {}, el("span", { textContent: p.title }), link)));
 });
 
-// Globe 3D (MapLibre) : couleurs de la carte ci-dessous
+// Globe 3D (MapLibre)
 const layer = (id, type, sourceLayer, paint, extra = {}) =>
   ({ id, type, source: "osm", "source-layer": sourceLayer, paint, ...extra });
 const label = (id, filter, size, extra = {}) => layer(id, "symbol", "place",
@@ -327,7 +363,7 @@ function initGlobe() {
     container: "map",
     style: COLOR_STYLE,
     center: [2.5, 46.5], zoom: 1.6, maxZoom: 17, maxPitch: 75,
-    cooperativeGestures: true, // téléphone : 2 doigts pour bouger la carte
+    cooperativeGestures: true,
     attributionControl: { compact: true }
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
@@ -336,7 +372,6 @@ function initGlobe() {
     map.setProjection({ type: "globe" });
     map.setSky({ "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 6, 0] });
 
-    // Altitudes pour le relief
     const dem = { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14,
       tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
       attribution: "Terrain Tiles (AWS Open Data)" };
@@ -345,7 +380,7 @@ function initGlobe() {
 
     map.addLayer({ id: "shade", type: "hillshade", source: "shade",
       paint: { "hillshade-exaggeration": 0.3, "hillshade-shadow-color": "#6b7a5a" } }, "roads");
-    map.setTerrain({ source: "relief", exaggeration: 1.8 }); // force du relief
+    map.setTerrain({ source: "relief", exaggeration: 1.8 });
   });
 
   const spread = () => $("#map").classList.toggle("far", map.getZoom() < 11);
@@ -377,6 +412,7 @@ try {
   console.error(error);
   $("#map").textContent = "Map unavailable. Use the club buttons above.";
 }
+
 /* Le petit danseur */
 const DANCER = `<svg class="dancer" viewBox="0 0 100 124" aria-hidden="true"><g class="all">
   <g class="legL"><path class="line" d="M50 88L36 102L34 120"/></g><g class="legR"><path class="line" d="M50 88L64 102L66 120"/></g>
@@ -388,21 +424,19 @@ const DANCER = `<svg class="dancer" viewBox="0 0 100 124" aria-hidden="true"><g 
   </svg></g></g></svg>`;
 document.body.insertAdjacentHTML("beforeend", DANCER);
 
-/* Il traverse l'écran en zigzag quand on fait défiler la page */
 const dancer = $(".dancer");
 function moveDancer() {
   const range = document.documentElement.scrollHeight - innerHeight;
   const progress = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
-  const wave = (1 - Math.cos(progress * Math.PI * 7)) / 2;   // 7 = nombre de traversées
+  const wave = (1 - Math.cos(progress * Math.PI * 7)) / 2;
   const x = 8 + wave * (document.documentElement.clientWidth - 88);
-  const y = -Math.abs(Math.sin(progress * Math.PI * 28)) * 30; // petits bonds
+  const y = -Math.abs(Math.sin(progress * Math.PI * 28)) * 30;
   dancer.style.transform = `translate(${x}px, ${y}px)`;
 }
 addEventListener("scroll", moveDancer, { passive: true });
 addEventListener("resize", moveDancer);
 moveDancer();
 
-/* Les yeux du logo suivent la souris ou le doigt */
 const pupils = document.querySelectorAll(".pupil");
 addEventListener("pointermove", e => {
   const box = $("#face").getBoundingClientRect();
