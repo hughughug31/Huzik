@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="logo.png">
+  <link rel="icon" href="https://raw.githubusercontent.com/hughughug31/Huzik/main/logo.png">
   <title>HUZIK — Electronic Press Kit</title>
   <meta name="description" content="HUZIK, DJ. Disco, Minimal, Afro and Tech House. Bio, tour map, press photos and booking.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     nav a:hover, .links a:hover { text-decoration:underline; text-underline-offset:6px; }
 
     section { padding:96px var(--pad); border-bottom:var(--line); }
-    .hero { min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:32px; }
+    .hero { min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:32px; overflow:hidden; }
     .brand { margin:auto 0; padding:40px 0; text-align:center; }
     .brand img { width:min(100%,820px); max-height:52svh; object-fit:contain; margin:0 auto 32px; }
     .hero h1 { font-size:clamp(2.5rem,7vw,5.5rem); letter-spacing:.18em; padding-left:.18em; }
@@ -41,14 +41,13 @@
     .btn:hover { background:var(--fg); color:var(--bg); }
     .btn[aria-disabled] { opacity:.35; pointer-events:none; }
     #map { height:min(72vh,680px); min-height:420px; border:var(--line); background:#000; position:relative; z-index:0; }
-    .pin { cursor:pointer; }
 
-    .pin { position:relative; width:18px; height:18px; transition:transform .2s; }
+    .pin { cursor:pointer; position:relative; width:18px; height:18px; transition:transform .2s; }
     .pin::before { content:""; position:absolute; inset:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 3px #0A0A0A,0 0 0 4px #fff; transition:.2s; }
     .pin span { position:absolute; top:-3px; left:28px; white-space:nowrap; background:#0A0A0A; border:1px solid #555; padding:1px 8px; font:500 12px/1.7 Inter,sans-serif; color:#fff; }
     .pin.left span { left:auto; right:28px; }
     .pin:hover::before { transform:scale(1.5); }
-    .far .pin { transform:translate(var(--dx),var(--dy)); } /* écarte les points proches en vue France */
+    .far .pin { transform:translate(var(--dx),var(--dy)); }
 
     dialog { color:var(--fg); background:var(--bg); border:0; }
     dialog::backdrop { background:rgba(0,0,0,.75); }
@@ -68,26 +67,28 @@
     .head { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:24px; }
     .grid figure button { display:block; width:100%; }
-    .grid img { width:100%; aspect-ratio:4/5; object-fit:cover; filter:grayscale(1); border:var(--line); }
+    .grid img { width:100%; aspect-ratio:4/5; object-fit:cover; filter:grayscale(1); border:var(--line); transition:filter .4s; }
+    .grid button:hover img, .grid button:focus-visible img { filter:none; }
     figcaption { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; font-size:14px; }
 
-    footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:40px var(--pad); font-size:14px; }
+    footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:40px var(--pad) 120px; font-size:14px; }
 
     @media (max-width:720px) {
       nav strong { display:none; }
       nav ul { width:100%; justify-content:space-between; }
       section { padding-top:64px; padding-bottom:64px; }
     }
-    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
-    /* Logo vivant, bandeau défilant et contrastes */
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      * { transition:none !important; }
+      .wink, .dancer * { animation:none !important; }
+    }
+
     #face { display:block; width:min(100%,820px); max-height:50svh; margin:0 auto 32px; }
     .pupil { fill:var(--bg); transition:transform .15s ease-out; }
     .wink { transform-box:fill-box; transform-origin:center; animation:wink 5s infinite; }
     @keyframes wink { 0%,90%,100% { transform:scaleY(1); } 93%,97% { transform:scaleY(.07); } }
-    .hero { overflow:hidden; }
-    .grid img { transition:filter .4s; }
-    .grid button:hover img, .grid button:focus-visible img { filter:none; }
-    @media (prefers-reduced-motion:reduce) { .wink, .dancer * { animation:none !important; } }
+
     .dancer { position:fixed; left:0; bottom:calc(8px + env(safe-area-inset-bottom, 0px)); z-index:900; width:72px; height:90px; overflow:visible; color:var(--fg); pointer-events:none; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 4px #000); transition:transform .25s ease-out; }
     .dancer .line { fill:none; stroke:currentColor; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; }
     .dancer g { animation:1.6s cubic-bezier(.4,0,.2,1) infinite; }
@@ -105,7 +106,6 @@
     @keyframes legL { 0%,25%,50%,100% { transform:none; } 12% { transform:rotate(50deg); } 62%,75% { transform:rotate(32deg); } }
     @keyframes legR { 0%,25%,50%,100% { transform:none; } 37% { transform:rotate(-50deg); } 62%,75% { transform:rotate(-32deg); } }
     @keyframes head { 0%,25%,50%,100% { transform:none; } 12% { transform:rotate(-12deg) translateY(3px); } 37% { transform:rotate(12deg) translateY(3px); } 68% { transform:translateY(-9px) rotate(-6deg); } }
-    footer { padding-bottom:120px; }
   </style>
 </head>
 <body>
@@ -125,7 +125,8 @@
     <div class="brand">
       <svg id="face" viewBox="330 545 1275 645" role="img" aria-label="Logo HUZIK">
         <path fill="currentColor" d="M684,563 L705,558 C800,555 900,562 1028,559 L1222,555 Q1248,556 1253,578 C1265,635 1270,670 1276,710 L1289,808 C1293,845 1295,858 1314,863 L1459,903 L1595,923 L1594,938 L1390,940 L1216,944 L920,942 L341,945 L339,931 L550,890 Q615,877 627,867 L649,857 L653,800 C658,745 668,690 664,640 Q662,630 671,615 C673,600 665,590 684,563 Z"/>
-        <clipPath id="eyeL"><path d="M674,1071 C715,1055 750,1052 815,1062 L878,1060 Q920,1058 963,1068 L942,1110 C925,1142 905,1160 890,1168 C860,1180 825,1180 800,1176 C760,1170 725,1150 705,1118 Z"/></clipPath><clipPath id="eyeR"><path d="M1048,1074 L1102,1071 L1192,1070 Q1235,1067 1285,1083 C1272,1135 1245,1172 1198,1178 C1140,1186 1095,1158 1070,1113 Z"/></clipPath>
+        <clipPath id="eyeL"><path d="M674,1071 C715,1055 750,1052 815,1062 L878,1060 Q920,1058 963,1068 L942,1110 C925,1142 905,1160 890,1168 C860,1180 825,1180 800,1176 C760,1170 725,1150 705,1118 Z"/></clipPath>
+        <clipPath id="eyeR"><path d="M1048,1074 L1102,1071 L1192,1070 Q1235,1067 1285,1083 C1272,1135 1245,1172 1198,1178 C1140,1186 1095,1158 1070,1113 Z"/></clipPath>
         <g><path fill="currentColor" d="M674,1071 C715,1055 750,1052 815,1062 L878,1060 Q920,1058 963,1068 L942,1110 C925,1142 905,1160 890,1168 C860,1180 825,1180 800,1176 C760,1170 725,1150 705,1118 Z"/><g clip-path="url(#eyeL)"><ellipse class="pupil" cx="832" cy="1060" rx="43" ry="48"/></g></g>
         <g class="wink"><path fill="currentColor" d="M1048,1074 L1102,1071 L1192,1070 Q1235,1067 1285,1083 C1272,1135 1245,1172 1198,1178 C1140,1186 1095,1158 1070,1113 Z"/><g clip-path="url(#eyeR)"><ellipse class="pupil" cx="1147" cy="1068" rx="43" ry="45"/></g></g>
       </svg>
@@ -176,10 +177,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script>
-/* =========================================================
-   VOS DONNÉES : vérifiez que les noms ci-dessous
-   correspondent exactement aux noms de vos fichiers
-   ========================================================= */
+const GH_PAGES = "https://hughughug31.github.io/Huzik/";
+const GH_RAW = "https://raw.githubusercontent.com/hughughug31/Huzik/main/";
+
 const VENUES = [
   {
     name: "Bonnie Club", city: "Paris", lat: 48.8497379, lng: 2.3628433,
@@ -202,14 +202,12 @@ const VENUES = [
   }
 ];
 
-/* PHOTOS DE PRESSE */
 const PRESS_PHOTOS = [
   { file: "photo1.jpg", title: "HUZIK — Booth" },
   { file: "photo2.jpg", title: "HUZIK — Portrait N&B" },
   { file: "photo3.jpg", title: "HUZIK — Live" }
 ];
 
-/* ================= FONCTIONNEMENT ================= */
 const $ = s => document.querySelector(s);
 const panel = $("#panel"), lightbox = $("#lightbox");
 
@@ -219,30 +217,19 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-// Teste automatiquement la racine, les sous-dossiers courants et les variations d'extensions
-function buildCandidates(path, exts) {
+// Cherche en local, puis sur GitHub Pages, puis directement sur le dépôt GitHub
+function buildCandidates(path) {
   if (!path || /^https?:\/\//i.test(path)) return [path];
   const clean = path.replace(/^\.?\//, "");
-  const dot = clean.lastIndexOf(".");
-  const base = dot > -1 ? clean.slice(0, dot) : clean;
-  const origExt = dot > -1 ? clean.slice(dot) : "";
-  const folders = clean.includes("/") ? [""] : ["", "photos/", "videos/", "images/", "media/"];
-  const allExts = [...new Set([origExt, origExt.toLowerCase(), origExt.toUpperCase(), ...exts])].filter(Boolean);
-  const list = [];
-  for (const f of folders) {
-    for (const e of allExts) list.push(f + base + e);
-    if (origExt) list.push(f + base + origExt + origExt); // gère le double ".jpg.jpg" de Windows
-  }
-  return [...new Set(list)];
+  const encoded = clean.split("/").map(encodeURIComponent).join("/");
+  return [...new Set([clean, GH_PAGES + encoded, GH_RAW + encoded])];
 }
 
-// Image grise de remplacement tant que le fichier n'existe pas
 const placeholder = "data:image/svg+xml," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><rect width="800" height="1000" fill="#161616"/><text x="400" y="520" fill="#666" font-family="sans-serif" font-size="64" font-weight="bold" text-anchor="middle">HUZIK</text></svg>');
 
-// Photo cliquable avec ouverture plein écran + recherche auto
 function photo(src, alt, onLoaded, onMissing) {
-  const candidates = buildCandidates(src, [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG", ".webp"]);
+  const candidates = buildCandidates(src);
   let idx = 0;
   const img = el("img", { alt });
   img.onload = () => {
@@ -265,7 +252,6 @@ function photo(src, alt, onLoaded, onMissing) {
   }, img);
 }
 
-// Essaie les différents chemins/extensions possibles pour une vidéo locale
 function tryVideo(box, candidates, idx = 0) {
   if (!box.isConnected && idx > 0) return;
   if (idx >= candidates.length) {
@@ -278,7 +264,6 @@ function tryVideo(box, candidates, idx = 0) {
   box.replaceChildren(v);
 }
 
-// Détecte YouTube, Vimeo ou fichiers vidéo locaux (.mp4, .mov, .webm, .m4v)
 function player(url, ratio) {
   const box = el("div", { className: "video" });
   if (ratio) box.style.aspectRatio = ratio;
@@ -290,8 +275,7 @@ function player(url, ratio) {
     box.append(el("iframe", { src, title: "Video", allow: "fullscreen; picture-in-picture; encrypted-media",
       referrerPolicy: "strict-origin-when-cross-origin" }));
   } else if (url && /\.(mp4|mov|webm|m4v)(\?.*)?$/i.test(url)) {
-    const candidates = buildCandidates(url, [".mp4", ".MP4", ".mov", ".MOV", ".webm", ".m4v"]);
-    tryVideo(box, candidates);
+    tryVideo(box, buildCandidates(url));
   } else {
     box.append(el("p", { className: "muted", textContent: "Video coming soon" }));
   }
@@ -311,29 +295,29 @@ function openVenue(v) {
   panel.scrollTop = 0;
 }
 
-// Fermeture : bouton, clic à côté ou touche Échap
 panel.addEventListener("close", () => $("#panelBody").replaceChildren());
 [panel, lightbox].forEach(d => d.addEventListener("click", e => {
   if (e.target === d || e.target.closest("[data-close]")) d.close();
 }));
 
-// Liste des clubs
 VENUES.forEach(v => $("#venueList").append(
   el("button", { className: "btn", textContent: v.name + ", " + v.city, onclick: () => openVenue(v) })
 ));
 
-// Press kit
 PRESS_PHOTOS.forEach(p => {
   const link = el("a", { className: "btn", href: p.file, textContent: "Download HD" });
   link.setAttribute("download", "");
-  const found = realPath => { link.href = realPath; link.removeAttribute("aria-disabled"); };
+  const found = realPath => {
+    link.href = realPath;
+    link.removeAttribute("aria-disabled");
+    if (/^https?:\/\//i.test(realPath)) { link.target = "_blank"; link.rel = "noopener"; }
+  };
   const missing = () => { link.removeAttribute("href"); link.setAttribute("aria-disabled", "true"); };
   $("#pressGrid").append(el("figure", {},
     photo(p.file, p.title, found, missing),
     el("figcaption", {}, el("span", { textContent: p.title }), link)));
 });
 
-// Globe 3D (MapLibre)
 const layer = (id, type, sourceLayer, paint, extra = {}) =>
   ({ id, type, source: "osm", "source-layer": sourceLayer, paint, ...extra });
 const label = (id, filter, size, extra = {}) => layer(id, "symbol", "place",
@@ -413,7 +397,6 @@ try {
   $("#map").textContent = "Map unavailable. Use the club buttons above.";
 }
 
-/* Le petit danseur */
 const DANCER = `<svg class="dancer" viewBox="0 0 100 124" aria-hidden="true"><g class="all">
   <g class="legL"><path class="line" d="M50 88L36 102L34 120"/></g><g class="legR"><path class="line" d="M50 88L64 102L66 120"/></g>
   <path class="line" d="M50 60V88"/>
