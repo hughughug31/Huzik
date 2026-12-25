@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="logo.png">
   <title>HUZIK — Electronic Press Kit</title>
   <meta name="description" content="HUZIK, DJ. Disco, Minimal, Afro and Tech House. Bio, tour map, press photos and booking.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet">
   <style>
     :root { --bg:#0A0A0A; --fg:#F7F7F7; --mute:#9a9a9a; --line:1px solid #2b2b2b; --pad:clamp(20px,5vw,72px); }
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -28,7 +29,9 @@
 
     section { padding:96px var(--pad); border-bottom:var(--line); }
     .hero { min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:32px; }
-    .hero h1 { font-size:clamp(4rem,22vw,26rem); letter-spacing:-.04em; text-align:center; margin:auto 0; }
+    .brand { margin:auto 0; padding:40px 0; text-align:center; }
+    .brand img { width:min(100%,820px); max-height:52svh; object-fit:contain; margin:0 auto 32px; }
+    .hero h1 { font-size:clamp(2.5rem,7vw,5.5rem); letter-spacing:.18em; padding-left:.18em; }
     .styles { border-top:var(--line); padding-top:20px; font-size:clamp(.75rem,1.6vw,1rem); letter-spacing:.2em; text-align:center; }
 
     .bio { display:grid; grid-template-columns:1fr 2fr; gap:40px; }
@@ -39,8 +42,8 @@
     .btn { display:inline-block; border:1px solid var(--fg); padding:9px 18px; font-size:13px; transition:.2s; }
     .btn:hover { background:var(--fg); color:var(--bg); }
     .btn[aria-disabled] { opacity:.35; pointer-events:none; }
-    #map { height:min(72vh,680px); min-height:420px; border:var(--line); background:#111; isolation:isolate; }
-    .leaflet-tile-pane { filter:grayscale(100%) brightness(1.25); }
+    #map { height:min(72vh,680px); min-height:420px; border:var(--line); background:#000; position:relative; z-index:0; }
+    .pin { cursor:pointer; }
 
     .pin { position:relative; width:18px; height:18px; transition:transform .2s; }
     .pin::before { content:""; position:absolute; inset:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 3px #0A0A0A,0 0 0 4px #fff; transition:.2s; }
@@ -79,6 +82,21 @@
       section { padding-top:64px; padding-bottom:64px; }
     }
     @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+    /* Logo vivant, bandeau défilant et contrastes */
+    #face { display:block; width:min(100%,820px); max-height:50svh; margin:0 auto 32px; }
+    .pupil { fill:var(--bg); transition:transform .15s ease-out; }
+    .eyes { transform-box:fill-box; transform-origin:center; animation:blink 5s infinite; }
+    @keyframes blink { 0%,95%,100% { transform:scaleY(1); } 97% { transform:scaleY(.06); } }
+    .hero { overflow:hidden; padding-bottom:0; }
+    .styles { display:flex; margin:0 calc(-1 * var(--pad)); padding:18px 0; border:0; background:var(--fg); color:var(--bg); font:800 clamp(1.4rem,4vw,3rem)/1 Syne,sans-serif; letter-spacing:0; white-space:nowrap; }
+    .styles span { padding-right:.3em; white-space:pre; animation:scroll 30s linear infinite; }
+    @keyframes scroll { to { transform:translateX(-100%); } }
+    .bio { background:var(--fg); color:var(--bg); }
+    .bio h2 { font-size:clamp(5rem,16vw,14rem); line-height:.8; }
+    .bio .links { border-color:var(--bg); font-weight:500; }
+    .grid img { transition:filter .4s; }
+    .grid button:hover img, .grid button:focus-visible img { filter:none; }
+    @media (prefers-reduced-motion:reduce) { .eyes, .styles span { animation:none; } }
   </style>
 </head>
 <body>
@@ -95,8 +113,19 @@
 
 <main>
   <section class="hero" id="home">
-    <h1>HUZIK</h1>
-    <p class="styles">DISCO HOUSE · MINIMAL HOUSE · AFRO HOUSE · TECH HOUSE</p>
+    <div class="brand">
+      <svg id="face" viewBox="330 545 1275 645" role="img" aria-label="Logo HUZIK">
+        <path fill="currentColor" d="M684,563 L705,558 C800,555 900,562 1028,559 L1222,555 Q1248,556 1253,578 C1265,635 1270,670 1276,710 L1289,808 C1293,845 1295,858 1314,863 L1459,903 L1595,923 L1594,938 L1390,940 L1216,944 L920,942 L341,945 L339,931 L550,890 Q615,877 627,867 L649,857 L653,800 C658,745 668,690 664,640 Q662,630 671,615 C673,600 665,590 684,563 Z"/>
+        <clipPath id="eyeL"><path d="M674,1071 C715,1055 750,1052 815,1062 L878,1060 Q920,1058 963,1068 L942,1110 C925,1142 905,1160 890,1168 C860,1180 825,1180 800,1176 C760,1170 725,1150 705,1118 Z"/></clipPath><clipPath id="eyeR"><path d="M1048,1074 L1102,1071 L1192,1070 Q1235,1067 1285,1083 C1272,1135 1245,1172 1198,1178 C1140,1186 1095,1158 1070,1113 Z"/></clipPath>
+        <g class="eyes">
+          <path fill="currentColor" d="M674,1071 C715,1055 750,1052 815,1062 L878,1060 Q920,1058 963,1068 L942,1110 C925,1142 905,1160 890,1168 C860,1180 825,1180 800,1176 C760,1170 725,1150 705,1118 Z"/><path fill="currentColor" d="M1048,1074 L1102,1071 L1192,1070 Q1235,1067 1285,1083 C1272,1135 1245,1172 1198,1178 C1140,1186 1095,1158 1070,1113 Z"/>
+          <g clip-path="url(#eyeL)"><ellipse class="pupil" cx="832" cy="1060" rx="43" ry="48"/></g>
+          <g clip-path="url(#eyeR)"><ellipse class="pupil" cx="1147" cy="1068" rx="43" ry="45"/></g>
+        </g>
+      </svg>
+      <h1>HUZIK</h1>
+    </div>
+    <p class="styles" aria-label="DISCO HOUSE · MINIMAL HOUSE · AFRO HOUSE · TECH HOUSE"><span aria-hidden="true">DISCO HOUSE · MINIMAL HOUSE · AFRO HOUSE · TECH HOUSE · DISCO HOUSE · MINIMAL HOUSE · AFRO HOUSE · TECH HOUSE · </span><span aria-hidden="true">DISCO HOUSE · MINIMAL HOUSE · AFRO HOUSE · TECH HOUSE · DISCO HOUSE · MINIMAL HOUSE · AFRO HOUSE · TECH HOUSE · </span></p>
   </section>
 
   <section class="bio" id="bio">
@@ -105,9 +134,9 @@
       <p>Shaped by the Parisian club scene, HUZIK delivers a house sound that is both razor-sharp and deeply warm. Navigating effortlessly between Disco House, Minimal House, Afro House, and Tech House, his sets balance tight grooves with infectious energy built for the dancefloor. Having played across France — from Paris and Toulouse to Nantes, Dijon, and Beaune — HUZIK brings a refined yet unpretentious touch to every booth he steps into.</p>
       <div class="links">
         <!-- LIENS : remplacez les adresses ci-dessous par les vôtres -->
-        <a href="https://instagram.com/VOTRE_COMPTE" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://soundcloud.com/VOTRE_COMPTE" target="_blank" rel="noopener">SoundCloud</a>
-        <a href="https://open.spotify.com/artist/VOTRE_ID" target="_blank" rel="noopener">Spotify</a>
+        <a href="https://www.instagram.com/huzik_/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://soundcloud.com/user-697503876" target="_blank" rel="noopener">SoundCloud</a>
+        <!-- Spotify : <a href="VOTRE_LIEN" target="_blank" rel="noopener">Spotify</a> -->
         <a href="mailto:booking@huzik.com">Booking Email</a>
       </div>
     </div>
@@ -122,8 +151,8 @@
   <section id="press">
     <div class="head">
       <h2>Press photos</h2>
-      <!-- ZIP : placez votre archive ici : photos/huzik-press.zip -->
-      <a class="btn" href="photos/huzik-press.zip" download>Download All (.ZIP)</a>
+      <!-- ZIP : placez votre archive ici : huzik-press.zip -->
+      <a class="btn" href="huzik-press.zip" download>Download All (.ZIP)</a>
     </div>
     <p class="muted" style="margin-bottom:32px">Free download for clubs, bookers and promoters.</p>
     <div class="grid" id="pressGrid"></div>
@@ -144,13 +173,13 @@
   <img alt="">
 </dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
 <script>
 /* =========================================================
    VOS DONNÉES : c'est la seule partie à modifier
    ---------------------------------------------------------
    videos : liens YouTube, Vimeo ou fichiers .mp4
-   photos : chemins de fichiers, ex. "clubs/halo-1.jpg"
+   photos : chemins de fichiers, ex. "halo-1.jpg"
    offset : décalage du point (en pixels) en vue France
    labelLeft : true pour afficher le nom à gauche du point
    Nouvelle ville : copiez un bloc { ... }, et changez
@@ -160,28 +189,28 @@ const VENUES = [
   {
     name: "Bonnie Club", city: "Paris", lat: 48.8497379, lng: 2.3628433,
     offset: [10, 10], labelLeft: false,
-    videos: ["[LIEN_VIDEO_BONNIE]"],               // ← collez votre lien ici
-    photos: ["clubs/bonnie-1.jpg", "clubs/bonnie-2.jpg", "clubs/bonnie-3.jpg"]
+    videos: ["bonnie-video-1.mp4", "bonnie-video-2.mp4"],
+    photos: ["bonnie-1.jpg", "bonnie-2.jpg", "bonnie-3.jpg"]
   },
   {
     name: "Halo", city: "Paris", lat: 48.8660872, lng: 2.3489193,
     offset: [-10, -10], labelLeft: true,
-    videos: [],                                    // ← vidéos
-    photos: ["clubs/halo-1.jpg", "clubs/halo-2.jpg", "clubs/halo-3.jpg"]
+    videos: ["halo-video-1.mp4"],
+    photos: ["halo-1.jpg", "halo-2.jpg"]
   },
   {
     name: "Ice Club", city: "Toulouse", lat: 43.6030843, lng: 1.4430956,
     offset: [0, 0], labelLeft: false,
     videos: [],                                    // ← vidéos
-    photos: ["clubs/ice-1.jpg", "clubs/ice-2.jpg", "clubs/ice-3.jpg"]
+    photos: ["ice-1.jpg", "ice-2.jpg", "ice-3.jpg"]
   }
 ];
 
-/* PHOTOS DE PRESSE : déposez vos fichiers dans le dossier photos/ */
+/* PHOTOS DE PRESSE : déposez vos fichiers à côté de index.html */
 const PRESS_PHOTOS = [
-  { file: "photos/photo1.jpg", title: "HUZIK — Portrait" },
-  { file: "photos/photo2.jpg", title: "HUZIK — Booth" },
-  { file: "photos/photo3.jpg", title: "HUZIK — Live" }
+  { file: "photo1.jpg", title: "HUZIK — Booth" },
+  { file: "photo2.jpg", title: "HUZIK — Portrait N&B" },
+  { file: "photo3.jpg", title: "HUZIK — Live" }
 ];
 
 /* ================= FONCTIONNEMENT ================= */
@@ -261,31 +290,80 @@ PRESS_PHOTOS.forEach(p => {
     el("figcaption", {}, el("span", { textContent: p.title }), link)));
 });
 
-// Carte
-if (window.L) {
-  const map = L.map("map", { scrollWheelZoom: false });
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
-    maxZoom: 19
-  }).addTo(map);
-  const france = () => map.fitBounds([[42.4, -4.8], [51.1, 8.2]]);
-  france();
+// Globe 3D (MapLibre)
+function initGlobe() {
+  const map = new maplibregl.Map({
+    container: "map",
+    style: "https://tiles.openfreemap.org/styles/dark", // rues et noms, gratuit sans clé
+    center: [2.5, 46.5], zoom: 1.6, maxZoom: 17, maxPitch: 75,
+    cooperativeGestures: true, // téléphone : 2 doigts pour bouger la carte
+    attributionControl: { compact: true }
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
+
+  map.on("style.load", () => {
+    map.setProjection({ type: "globe" });
+    map.setSky({ "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 6, 0] });
+
+    // Planète vue du ciel, en noir et blanc
+    map.addSource("earth", { type: "raster", tileSize: 256, maxzoom: 14,
+      tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],
+      attribution: "Sentinel-2 cloudless by EOX (Copernicus Sentinel data 2016 & 2017)" });
+    // Altitudes pour le relief
+    const dem = { type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 14,
+      tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+      attribution: "Terrain Tiles (AWS Open Data)" };
+    map.addSource("relief", dem);
+    map.addSource("shade", { ...dem });
+
+    const labels = map.getStyle().layers.find(l => l.type === "symbol")?.id;
+    map.addLayer({ id: "earth", type: "raster", source: "earth", paint: {
+      "raster-saturation": -1, "raster-contrast": 0.15,
+      // la photo s'efface en zoomant pour laisser apparaître les rues
+      "raster-opacity": ["interpolate", ["linear"], ["zoom"], 8, 1, 12, 0.15]
+    } }, labels);
+    map.addLayer({ id: "shade", type: "hillshade", source: "shade",
+      paint: { "hillshade-exaggeration": 0.5 } }, labels);
+    map.setTerrain({ source: "relief", exaggeration: 1.8 }); // force du relief
+  });
+
   const spread = () => $("#map").classList.toggle("far", map.getZoom() < 11);
-  map.on("zoomend", spread);
+  map.on("zoom", spread);
   spread();
+
   VENUES.forEach(v => {
     const [dx, dy] = v.offset || [0, 0];
-    const icon = L.divIcon({ className: "", iconSize: [18, 18],
-      html: `<div class="pin ${v.labelLeft ? "left" : ""}" style="--dx:${dx}px;--dy:${dy}px"><span>${v.name}</span></div>` });
-    L.marker([v.lat, v.lng], { icon, title: v.name + ", " + v.city }).addTo(map).on("click", () => openVenue(v));
+    const pin = el("div", { className: "pin" + (v.labelLeft ? " left" : "") }, el("span", { textContent: v.name }));
+    pin.style.setProperty("--dx", dx + "px");
+    pin.style.setProperty("--dy", dy + "px");
+    const holder = el("button", { type: "button", ariaLabel: v.name + ", " + v.city, onclick: () => openVenue(v) }, pin);
+    new maplibregl.Marker({ element: holder }).setLngLat([v.lng, v.lat]).addTo(map);
   });
-  $("#venueList").append(
-    el("button", { className: "btn", textContent: "Zoom on Paris", onclick: () => map.setView([48.858, 2.355], 13) }),
-    el("button", { className: "btn", textContent: "All France", onclick: france })
-  );
-} else {
+
+  const go = (label, center, zoom, pitch) => $("#venueList").append(el("button", {
+    className: "btn", textContent: label,
+    onclick: () => map.flyTo({ center, zoom, pitch, duration: 3000 })
+  }));
+  go("Planet", [2.5, 46.5], 1.6, 0);
+  go("France", [2.5, 46.5], 4.8, 25);
+  go("Zoom on Paris", [2.355, 48.858], 13, 50);
+  go("Zoom on Toulouse", [1.443, 43.603], 13, 50);
+}
+
+try {
+  initGlobe();
+} catch (error) {
+  console.error(error);
   $("#map").textContent = "Map unavailable. Use the club buttons above.";
 }
+/* Les yeux du logo suivent la souris ou le doigt */
+const pupils = document.querySelectorAll(".pupil");
+addEventListener("pointermove", e => {
+  const box = $("#face").getBoundingClientRect();
+  const x = Math.max(-1, Math.min(1, (e.clientX - box.left - box.width / 2) / (innerWidth / 2)));
+  const y = Math.max(0, Math.min(1, (e.clientY - box.top - box.height * .8) / (innerHeight / 2)));
+  pupils.forEach(p => p.style.transform = `translate(${x * 45}px, ${y * 30}px)`);
+}, { passive: true });
 </script>
 </body>
 </html>
